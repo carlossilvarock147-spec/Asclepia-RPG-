@@ -1,0 +1,19 @@
+{
+  "name": "Asclepia RPG: Estudios Médicos",
+  "short_name": "Asclepia RPG",
+  "description": "Gamifica tus apuntes de medicina con combates RPG, jefes, equipamiento y logros.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
