@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Asclepia RPG v3 — Código Azul & Evolución</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --panel: #111a2e;
+      --panel-2: #1b2740;
+      --border: #2c3d60;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(8, 13, 26, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.94rem; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    .hud-pills { display: flex; gap: 6px; font-size: 0.78rem; font-weight: 700; align-items: center; }
+    .pill {
+      background: var(--panel-2); border: 1px solid var(--border);
+      padding: 4px 8px; border-radius: 999px; display: flex; align-items: center; gap: 4px;
+    }
+    .pill.gold { color: #fde047; border-color: rgba(245, 158, 11, 0.45); }
+    .pill.lvl { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    .icon-btn {
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 999px; width: 30px; height: 30px; cursor: pointer; font-size: 0.92rem;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    main { max-width: 790px; margin: 0 auto; padding: 13px; }
+    .tab { display: none; animation: fadeIn 0.2s ease; }
+    .tab.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+    }
+    h2 { font-size: 1.1rem; margin-bottom: 9px; display: flex; align-items: center; gap: 7px; }
+    h3 { font-size: 0.95rem; margin-bottom: 8px; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
+    p.muted, .muted { color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
+
+    .btn {
+      border: none; border-radius: 11px; padding: 10px 13px; font-weight: 700;
+      cursor: pointer; color: white; font-size: 0.89rem; transition: transform 0.1s, opacity 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .btn-blue { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+    .btn-crimson { background: linear-gradient(135deg, #e11d48, #881337); }
+    .btn-ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 9px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    @media (max-width: 540px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    input, select, textarea {
+      width: 100%; background: #0a1120; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 10px; font-size: 0.89rem; margin-bottom: 9px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    label { display: block; font-size: 0.79rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    /* Hero */
+    .hero-showcase { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .avatar-box {
+      width: 156px; height: 156px; border-radius: 18px;
+      background: radial-gradient(circle at center, #1e293b 0%, #070b14 100%);
+      border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+      margin: 0 auto; position: relative; overflow: hidden;
+    }
+    .hero-info { flex: 1; min-width: 215px; }
+    .bar-wrap { background: #070b14; border-radius: 999px; height: 10px; overflow: hidden; border: 1px solid var(--border); margin: 3px 0 8px; }
+    .bar-fill { height: 100%; transition: width 0.3s ease; }
+    .bar-xp { background: linear-gradient(90deg, #38bdf8, #8b5cf6); }
+    .bar-pet { background: linear-gradient(90deg, #f472b6, #a855f7); }
+    .bar-hp { background: linear-gradient(90deg, #22c55e, #10b981); }
+    .bar-enemy { background: linear-gradient(90deg, #f97316, #ef4444); }
+    .bar-ult { background: linear-gradient(90deg, #f59e0b, #fde047); }
+    .bar-timer { background: linear-gradient(90deg, #10b981, #38bdf8); transition: width 0.2s linear; }
+    .bar-timer.warn { background: linear-gradient(90deg, #f59e0b, #eab308); }
+    .bar-timer.danger { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+    .stat-chip {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 6px; text-align: center;
+    }
+    .stat-chip strong { display: block; font-size: 0.96rem; }
+    .stat-chip span { font-size: 0.72rem; color: var(--muted); }
+
+    /* Talents, Quests, Relics, World Map */
+    .quest-row, .talent-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 10px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--border);
+      margin-bottom: 7px; font-size: 0.84rem;
+    }
+    .relic-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a; border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700;
+    }
+    .map-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+    @media (max-width: 560px) { .map-grid { grid-template-columns: repeat(2, 1fr); } }
+    .map-node {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 6px; text-align: center; font-size: 0.74rem; opacity: 0.55;
+    }
+    .map-node.cleared { opacity: 1; border-color: var(--primary); background: rgba(16, 185, 129, 0.12); }
+    .map-node .m-ic { font-size: 1.45rem; display: block; margin-bottom: 3px; }
+
+    /* Arena */
+    .arena {
+      background: linear-gradient(180deg, #171c36 0%, #0b1120 100%);
+      border: 1px solid #3b4b73; border-radius: 16px; padding: 13px; margin-bottom: 12px;
+      transition: box-shadow 0.35s, border-color 0.35s;
+    }
+    .arena.boss-enraged {
+      border-color: #ef4444;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.35), inset 0 0 24px rgba(239, 68, 68, 0.12);
+    }
+    .arena.code-blue {
+      border-color: #38bdf8;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.25), inset 0 0 20px rgba(225, 29, 72, 0.12);
+    }
+    .combatants {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .fighter { width: 46%; text-align: center; position: relative; }
+    .fighter-sprite { font-size: 2.9rem; line-height: 1.1; margin: 5px 0; transition: transform 0.2s; }
+    .float-dmg {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      font-weight: 900; font-size: 1.08rem; pointer-events: none; opacity: 0;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9); white-space: nowrap;
+    }
+    .float-dmg.pop { animation: floatUp 0.9s ease forwards; }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 6px) scale(0.9); }
+      30% { opacity: 1; transform: translate(-50%, -14px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -34px) scale(1); }
+    }
+    .shake { animation: shake 0.35s; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .action-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 9px; }
+    .action-bar .btn { padding: 7px 4px; font-size: 0.72rem; flex-direction: column; gap: 2px; line-height: 1.15; }
+    .ult-ready { animation: pulseGold 1.2s infinite; }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+
+    .timer-box {
+      background: #0a1020; border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 10px; margin-bottom: 9px;
+    }
+    .question-box {
+      background: #0b1222; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 9px; font-size: 0.93rem; line-height: 1.48; font-weight: 600;
+    }
+    .option-btn {
+      width: 100%; text-align: left; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+      margin-bottom: 7px; cursor: pointer; font-size: 0.89rem; transition: 0.15s;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--blue); background: #26354f; }
+    .option-btn.correct { background: rgba(16, 185, 129, 0.25); border-color: #10b981; color: #a7f3d0; }
+    .option-btn.wrong { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; color: #fecaca; }
+    .option-btn.eliminated { opacity: 0.2; text-decoration: line-through; }
+
+    .combat-log {
+      font-size: 0.83rem; padding: 9px 11px; border-radius: 10px;
+      background: rgba(11, 18, 34, 0.92); border-left: 3px solid var(--gold); margin-top: 6px; line-height: 1.42;
+    }
+
+    /* Shop & Achievements */
+    .item-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 13px;
+      padding: 11px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .item-card.equipped { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .badge {
+      font-size: 0.71rem; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+      background: #0b1222; border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+    .badge.ok { color: #6ee7b7; border-color: #10b981; }
+    .badge.warn { color: #fde047; border-color: #f59e0b; }
+    .badge.boss { color: #fca5a5; border-color: #ef4444; }
+    .badge.purple { color: #d8b4fe; border-color: #a855f7; }
+    .badge.blue { color: #7dd3fc; border-color: #38bdf8; }
+
+    .ach-card {
+      display: flex; align-items: center; gap: 11px; padding: 10px;
+      border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border); margin-bottom: 8px;
+      opacity: 0.5;
+    }
+    .ach-card.unlocked { opacity: 1; border-color: var(--gold); background: rgba(245, 158, 11, 0.08); }
+    .ach-icon { font-size: 1.65rem; width: 38px; text-align: center; }
+
+    .subject-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 10px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--border); margin-bottom: 8px;
+    }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(8, 13, 26, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 0.72rem; font-weight: 600; padding: 4px 2px; border-radius: 10px;
+    }
+    .nav-btn span.ic { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); background: rgba(16, 185, 129, 0.13); }
+
+    #toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: #1b2740; border: 1px solid var(--gold); color: #fef08a;
+      padding: 9px 15px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.55); opacity: 0; pointer-events: none;
+      transition: 0.25s; z-index: 50; max-width: 92vw; text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+    .pill-tabs { display: flex; gap: 6px; margin-bottom: 11px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="./icon.svg" alt="Asclepia RPG" />
+    <span>Asclepia RPG</span>
+  </div>
+  <div class="hud-pills">
+    <div class="pill lvl">Nv.<span id="hdr-lvl">1</span></div>
+    <div class="pill gold">🪙 <span id="hdr-gold">0</span></div>
+    <button class="icon-btn" id="btn-sfx" onclick="toggleSfx()" title="Sonido 8-bit">🔊</button>
+  </div>
+</header>
+
+<div id="toast"></div>
+
+<main>
+  <!-- TAB 1: HÉROE -->
+  <section id="tab-hero" class="tab active">
+    <div class="card">
+      <div class="hero-showcase">
+        <div class="avatar-box" id="hero-avatar"></div>
+        <div class="hero-info">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <h2 id="hero-name-display" style="margin:0;">Aprendiz</h2>
+            <span class="badge ok" id="hero-title">Novicio Clínico</span>
+          </div>
+          <p class="muted" id="hero-class-label" style="margin:3px 0 8px;"></p>
+
+          <div style="display:flex; justify-content:space-between; font-size:0.77rem;">
+            <span>XP Héroe</span><span id="hero-xp-text">0 / 100</span>
+          </div>
+          <div class="bar-wrap"><div class="bar-fill bar-xp" id="hero-xp-bar" style="width:0%"></div></div>
+
+          <div class="grid-4">
+            <div class="stat-chip"><strong id="stat-hp">100</strong><span>❤️ HP</span></div>
+            <div class="stat-chip"><strong id="stat-atk">22</strong><span>⚔️ ATK</span></div>
+            <div class="stat-chip"><strong id="stat-def">4</strong><span>🛡️ DEF</span></div>
+            <div class="stat-chip"><strong id="stat-crit">10%</strong><span>💥 CRIT</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MASCOTA Y EVOLUCIÓN -->
+    <div class="card" style="border-color: rgba(168, 85, 247, 0.45);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+        <h3 style="margin:0;">🐾 Compañero y Evolución</h3>
+        <span class="badge purple" id="pet-stage-badge">Sin Mascota</span>
+      </div>
+      <div id="pet-evo-panel"></div>
+    </div>
+
+    <!-- COFRES Y RELIQUIAS -->
+    <div class="card" style="border-color: rgba(245, 158, 11, 0.45);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">🎁 Cofres y Reliquias Arcanas</h3>
+        <button id="btn-open-chest" class="btn btn-sm btn-gold" onclick="openChest()">Abrir Cofre (0)</button>
+      </div>
+      <p class="muted" style="margin-bottom:8px;">Gana cofres derrotando Jefes, superando Guardias de Emergencia o escalando la Torre.</p>
+      <div id="relics-container" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+    </div>
+
+    <!-- ÁRBOL DE TALENTOS -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <h3 style="margin:0;">🌳 Árbol de Talentos</h3>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="badge ok" id="talent-pts-badge">Puntos: 0</span>
+          <button class="btn btn-sm btn-ghost" onclick="resetTalents()">↺ Reiniciar</button>
+        </div>
+      </div>
+      <div id="talents-list"></div>
+    </div>
+
+    <!-- MISIONES DIARIAS -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">📅 Misiones Diarias</h3>
+        <span class="badge warn" id="daily-streak-badge">🔥 Racha: 1d</span>
+      </div>
+      <div id="daily-quests-list"></div>
+    </div>
+
+    <!-- PERSONALIZACIÓN -->
+    <div class="card">
+      <h3>✨ Personalizar Héroe y Clase</h3>
+      <div class="grid-2">
+        <div>
+          <label for="inp-name">Nombre del Héroe</label>
+          <input id="inp-name" type="text" maxlength="24" placeholder="Ej. Dr. Aethel" />
+        </div>
+        <div>
+          <label for="inp-class">Clase Médica (Ultimate única)</label>
+          <select id="inp-class"></select>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label for="inp-skin">Piel</label>
+          <select id="inp-skin">
+            <option value="#fde68a">Clara</option>
+            <option value="#f3c69f">Media</option>
+            <option value="#d69c6d">Trigueña</option>
+            <option value="#9c633b">Morena</option>
+            <option value="#5c3822">Oscura</option>
+          </select>
+        </div>
+        <div>
+          <label for="inp-hair">Cabello</label>
+          <select id="inp-hair">
+            <option value="#1e293b">Negro</option>
+            <option value="#78350f">Castaño</option>
+            <option value="#d97706">Rubio</option>
+            <option value="#dc2626">Carmesí</option>
+            <option value="#e2e8f0">Plateado</option>
+            <option value="#38bdf8">Cian Anime</option>
+          </select>
+        </div>
+        <div>
+          <label for="inp-aura">Aura</label>
+          <select id="inp-aura">
+            <option value="#10b981">Esmeralda</option>
+            <option value="#38bdf8">Zafiro</option>
+            <option value="#a855f7">Amatista</option>
+            <option value="#f59e0b">Dorado</option>
+            <option value="#f43f5e">Rubí</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveHeroCustomization()">Guardar Apariencia y Clase</button>
+    </div>
+
+    <!-- UTILIDADES -->
+    <div class="card">
+      <h3>⚙️ Respaldo e Ícono</h3>
+      <div class="grid-3">
+        <button class="btn btn-sm btn-ghost" onclick="exportBackup()">💾 Exportar</button>
+        <button class="btn btn-sm btn-ghost" onclick="document.getElementById('import-backup-file').click()">📂 Importar</button>
+        <button class="btn btn-sm btn-ghost" onclick="downloadPngIcon()">🖼️ Ícono PNG</button>
+      </div>
+      <input id="import-backup-file" type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
+    </div>
+  </section>
+
+  <!-- TAB 2: JUGAR -->
+  <section id="tab-play" class="tab">
+    <div id="mode-selector">
+      <!-- MAPA DEL REINO -->
+  
