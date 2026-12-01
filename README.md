@@ -1,2 +1,6 @@
 # Asclepia-RPG-
 Aplicación web RPG de fantasía (PWA) para gamificar estudios de medicina: sube tus apuntes o PDFs, combate jefes, atiende emergencias contrarreloj y evoluciona mascotas.
+Asclepia RPG transforma tus apuntes de medicina en un videojuego de rol de fantasía directamente desde el navegador y listo para instalar en el celular. Sube archivos .pdf, .txt, .md o .json (o pega texto) y conviértelos automáticamente en combates por turnos para dominar cada materia.
+Modos de juego: Combate Rápido, Campo de Entrenamiento sin pérdida de vida, Guardia de Emergencias (Código Azul) con casos clínicos contrarreloj, Campaña de Jefes con Fase 2 (combinando todos los apuntes de una materia o de todas a la vez), Torre de Guardia por oleadas y Grimorio de Errores para repasar preguntas falladas.
+Progresión RPG completa: 6 clases médicas con habilidades definitivas (Ultimates), árbol de talentos, avatar personalizable, tienda de armas, armaduras, pociones y mascotas evolutivas de 3 fases que suben de nivel contigo.
+Recompensas y extras: Cofres Arcanos con reliquias permanentes, misiones diarias, mapa de conquista, 22 logros desbloqueables, efectos de sonido retro de 8 bits y funcionamiento offline con respaldo de progreso.
